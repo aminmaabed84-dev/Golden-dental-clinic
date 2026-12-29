@@ -1,0 +1,178 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Golden Dental Clinic administrator record granting full schedule management access.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the clinic administrator.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "BookedSlot": {
+      "title": "BookedSlot",
+      "description": "Non-PII reservation lock representing a booked or clinic-blocked appointment slot to prevent double booking.",
+      "type": "object",
+      "properties": {
+        "slotKey": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}$"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "time": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["booked", "blocked"]
+        },
+        "appointmentId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["slotKey", "date", "time", "status", "appointmentId", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Patient appointment request containing PII isolated strictly to the owning patient and clinic admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^GDC-[0-9]{4,10}$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "patientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "patientPhone": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^0[567][0-9]{8}$"
+        },
+        "serviceId": {
+          "type": "string",
+          "enum": ["smile-design", "blanchiment", "odf", "implant", "extraction", "urgences"]
+        },
+        "serviceTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "time": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "slotKey": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}$"
+        },
+        "isEmergency": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "clinicNote": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "completed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "userEmail",
+        "patientName",
+        "patientPhone",
+        "serviceId",
+        "serviceTitle",
+        "date",
+        "time",
+        "slotKey",
+        "isEmergency",
+        "notes",
+        "clinicNote",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Clinic administrator accounts authorized to view and manage all appointments and blocked slots."
+    },
+    "/bookedSlots/{slotKey}": {
+      "schema": { "$ref": "#/entities/BookedSlot" },
+      "description": "Non-PII public availability locks preventing double booking on clinic date/time slots."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Private patient appointment records isolated to the owning patient and clinic admins."
+    }
+  }
+}

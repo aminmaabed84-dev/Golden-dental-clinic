@@ -1,0 +1,6 @@
+{
+  "name": "Golden Dental Clinic",
+  "description": "الموقع التفاعلي لعيادة Golden Dental Clinic في القبة، الجزائر — طب وتجميل الأسنان، تقويم ODF، تبييض الأسنان وخدمات الطوارئ 24/24 · 6/7.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
